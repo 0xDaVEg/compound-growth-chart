@@ -912,15 +912,9 @@ export default function CalculatorScreen() {
   }, [entryData, months]);
 
   const totalFinal = totalData[totalData.length - 1]?.balance ?? 0;
-  // Contributions are made at each 12-month mark, but stop at retirement
-  const contribYears =
-    drawdownStart === null
-      ? Math.floor(months / 12)
-      : Math.min(Math.floor(months / 12), Math.max(0, Math.floor((drawdownStart - 1) / 12)));
-  const totalInvested = activeEntries.reduce(
-    (s, e) => s + e.parsedPrincipal + e.parsedYearlyContribution * contribYears,
-    0
-  );
+  // Capital invested today across the entries included in the projection,
+  // excluding projected yearly contributions.
+  const totalInvested = activeEntries.reduce((s, e) => s + e.parsedPrincipal, 0);
   // "Retirement pot" figure: the balance at the moment retirement starts,
   // not at the end of the selected time period. Falls back to the
   // end-of-period total when no retirement age is set (or it falls beyond
@@ -1444,7 +1438,7 @@ export default function CalculatorScreen() {
                 <Text style={styles.tableAgeText}>{ageAtMonthOffset(0)}</Text>
                 <Text style={styles.tableLabelText}>Now</Text>
                 <Text style={[styles.tableCell, styles.tableCellTotal]}>
-                  {formatCompact(totalInvested)}
+                  {formatCompact(totalData[0]?.balance ?? 0)}
                 </Text>
                 <Text style={[styles.tableCell, { color: INTEREST_COLOR }]}>—</Text>
                 <Text style={[styles.tableCell, { color: DRAWDOWN_COLOR }]}>—</Text>
